@@ -61,6 +61,8 @@ label.lbl{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px;font-w
 .mcard{position:relative;border-radius:10px;overflow:hidden;background:#000;min-height:110px;cursor:pointer}
 .mcard img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
 .mcard .badge{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;border-radius:6px;padding:1px 6px}
+.mcard .mot{position:absolute;left:4px;right:4px;bottom:4px;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px}
+.mcard .mot select{flex:1;min-width:0;width:100%;font-size:13px;font-weight:700;padding:3px 4px;text-align-last:center;border:0;border-radius:6px;background:#fff;color:#111}
 .mcard .del{position:absolute;right:4px;top:4px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:28px}
 .handle{touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;cursor:grab;font-size:18px;color:var(--sub)}
 .mcard .handle{position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.9);color:#333}
@@ -133,9 +135,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <section class="card" id="motionCard" hidden>
   <h2><span class="num">4</span>モーション（写真の動き）</h2>
+  <p class="hint" style="margin:0 0 8px">押すと、全部の写真をまとめて変えます。1枚ずつ変えるときは、下の配置一覧の写真にある「動き」で選んでください（最初は全部アップ）。</p>
   <div class="seg seg3" id="motionSeg">
-    <button data-v="up">アップ<small>100%→120%</small></button>
-    <button data-v="pan">横移動<small>120%で左→右</small></button>
+    <button data-v="up">アップ<small>100%→110%</small></button>
+    <button data-v="pan">横移動<small>110%で左→右</small></button>
     <button data-v="none">なし<small>止めたまま</small></button>
   </div>
   <p class="hint">写真1枚が出ている間に動きます。動画には付きません。</p>
@@ -219,7 +222,7 @@ const STYLES = [
 
 /* ───────── 状態 ───────── */
 const TEMPOS = [0.8, 1.0, 1.2, 1.4, 1.6, 1.8];
-const S = { tempo:0.8, size:'v', style:0, storeText:'', rows:1, motion:'up', rslots:{}, media:[] };
+const S = { tempo:0.8, size:'v', style:0, storeText:'', rows:1, rslots:{}, media:[] };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}'), { media:[] }); } catch(e) {}
 delete S.slots; delete S.storeIdx;   // 前の版（店舗ごと）の記録は使わない
 function save(){
@@ -360,10 +363,10 @@ function drawCover(c, src, sw, sh, W, H, zoom = 1, pan = null){
   c.drawImage(src, x, (H - dh) / 2, dw, dh);
 }
 // 写真のモーション。p は写真が出ている間の進み具合（0〜1）
-function motionOf(p){
+function motionOf(m, p){
   p = Math.max(0, Math.min(1, p));
-  if (S.motion === 'up') return { zoom:1 + 0.2 * p, pan:null };
-  if (S.motion === 'pan') return { zoom:1.2, pan:p };
+  if (m.motion === 'up') return { zoom:1 + 0.1 * p, pan:null };
+  if (m.motion === 'pan') return { zoom:1.1, pan:p };
   return { zoom:1, pan:null };
 }
 
@@ -376,7 +379,7 @@ function drawFrame(t, still){
     ctx.fillText('写真・動画を入れるとここに出ます', W / 2, H / 2); return;
   }
   const i = Math.min(n - 1, Math.floor(t / seg + 1e-9)), m = S.media[i];
-  if (m.type === 'image') { const mo = motionOf((t - i * seg) / seg); drawCover(ctx, m.el, m.w, m.h, W, H, mo.zoom, mo.pan); }
+  if (m.type === 'image') { const mo = motionOf(m, (t - i * seg) / seg); drawCover(ctx, m.el, m.w, m.h, W, H, mo.zoom, mo.pan); }
   else if (m.el.readyState >= 2) drawCover(ctx, m.el, m.el.videoWidth, m.el.videoHeight, W, H);
   const b = Math.min(beats - 1, Math.floor(t / T + 1e-9));
   drawTelop(ctx, slotText(b), { ...(STYLES[S.style] || STYLES[0]), rows:S.rows }, W, H, still ? 9 : t - b * T);
@@ -412,7 +415,7 @@ async function loadImage(file){
     const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); el = c; w = c.width; h = c.height;
   }
-  return { id:++mediaSeq, type:'image', name:file.name, url, el, w, h, thumb:url };
+  return { id:++mediaSeq, type:'image', name:file.name, url, el, w, h, thumb:url, motion:'up' };
 }
 async function loadVideo(file){
   const url = URL.createObjectURL(file), v = document.createElement('video');
@@ -496,12 +499,18 @@ function setStoreText(t){
 /* ───────── 画面の更新 ───────── */
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
 const MOTION_NAME = { up:'アップ', pan:'横移動', none:'なし' };
+// 写真の動きが全部同じならその動き、ばらばらなら空
+function allMotion(){ const s = new Set(S.media.filter(m => m.type === 'image').map(m => m.motion)); return s.size === 1 ? [...s][0] : ''; }
+function motionSummary(){
+  const c = {}; S.media.forEach(m => { if (m.type === 'image') c[m.motion] = (c[m.motion] || 0) + 1; });
+  const k = Object.keys(c); return k.length === 1 ? MOTION_NAME[k[0]] : Object.keys(MOTION_NAME).filter(x => c[x]).map(x => `${MOTION_NAME[x]}${c[x]}枚`).join('・');
+}
 
 function renderSegs(){
   document.querySelectorAll('#tempoSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.tempo));
   document.querySelectorAll('#sizeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.size));
   document.querySelectorAll('#rowsSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.rows));
-  document.querySelectorAll('#motionSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.motion));
+  document.querySelectorAll('#motionSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === allMotion()));
 }
 // 写真があるときだけ「モーション」の枠を出し、見出しの番号を振り直す
 function renderCards(){
@@ -512,7 +521,7 @@ function renderSummary(){
   const { T, seg, n, beats, total } = TL();
   const imgs = S.media.filter(m => m.type === 'image').length, vids = n - imgs;
   $('#mediaCount').textContent = n ? `写真 ${imgs}枚・動画 ${vids}本` : 'まだ写真・動画がありません';
-  let h = `表示行 <b>${S.rows}行</b>／テンポ <b>${f1(T)}秒</b>／デザイン <b>${S.style + 1}. ${esc(STYLES[S.style].n)}</b>${imgs ? `／モーション <b>${MOTION_NAME[S.motion]}</b>` : ''}<br>`;
+  let h = `表示行 <b>${S.rows}行</b>／テンポ <b>${f1(T)}秒</b>／デザイン <b>${S.style + 1}. ${esc(STYLES[S.style].n)}</b>${imgs ? `／モーション <b>${motionSummary()}</b>` : ''}<br>`;
   h += n ? `写真・動画 ${n}個 × ${f1(seg)}秒 ＝ <b>${f1(total)}秒の動画</b>／テロップ ${beats}か所` : '写真・動画を入れると、ここに並びが出ます';
   let warn = '';
   if (n) {
@@ -529,9 +538,10 @@ function renderList(){
   el.innerHTML = S.media.map((m, i) => {
     const t0 = i * seg, ta = i * 2, tb = ta + 1;
     const tc = b => { const tx = slotText(b); return `<div class="tcard drag" data-kind="t" data-i="${b}"><div class="handle">≡</div><div class="body"><span class="tt">${f1(b * T)}〜${f1((b + 1) * T)}秒</span><span class="tx${tx.trim() ? '' : ' empty'}">${tx.trim() ? esc(tx) : '（テロップなし）'}</span></div></div>`; };
-    const badge = m.type === 'video' ? '▶ 動画' : (S.motion === 'none' ? '写真' : `写真・${MOTION_NAME[S.motion]}`);
+    const badge = m.type === 'video' ? '<span class="badge">▶ 動画</span>'
+      : `<label class="mot" aria-label="写真の動き"><select data-i="${i}">${Object.entries(MOTION_NAME).map(([k, v]) => `<option value="${k}"${m.motion === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
     return `<div class="lrow"><div class="no">${i + 1}<small>${f1(t0)}〜<br>${f1(t0 + seg)}秒</small></div>
-      <div class="mcard drag" data-kind="m" data-i="${i}">${m.thumb ? `<img src="${m.thumb}" alt="">` : ''}<span class="badge">${badge}</span><div class="handle">≡</div><button class="del" type="button" aria-label="はずす">×</button></div>
+      <div class="mcard drag" data-kind="m" data-i="${i}">${m.thumb ? `<img src="${m.thumb}" alt="">` : ''}${badge}<div class="handle">≡</div><button class="del" type="button" aria-label="はずす">×</button></div>
       <div class="tcol">${tc(ta)}${tc(tb)}</div></div>`;
   }).join('');
 }
@@ -551,7 +561,7 @@ $('#storeText').addEventListener('input', e => {
 });
 $('#rowsSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.rows = +b.dataset.v; save(); renderSegs(); renderSummary(); renderList(); showStill(); };
 $('#tempoSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.tempo = +b.dataset.v; save(); renderSegs(); renderSummary(); renderList(); showStill(); };
-$('#motionSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.motion = b.dataset.v; save(); renderSegs(); renderSummary(); renderList(); showStill(); };
+$('#motionSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.media.forEach(m => { if (m.type === 'image') m.motion = b.dataset.v; }); toast(`全部の写真を「${MOTION_NAME[b.dataset.v]}」にしました`); renderSegs(); renderSummary(); renderList(); showStill(); };
 $('#sizeSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.size = b.dataset.v; save(); renderSegs(); showStill(); };
 $('#resetSlots').onclick = () => { if (!confirm('テロップの並びと書き直しを、台本どおりの最初の状態に戻しますか？')) return; S.rslots[String(S.rows)] = []; save(); renderSummary(); renderList(); showStill(); };
 
@@ -582,9 +592,17 @@ $('#list').addEventListener('click', e => {
   if (dragJustEnded) return;
   const del = e.target.closest('.del');
   if (del) { if (running) return; const i = +del.closest('.mcard').dataset.i; const [m] = S.media.splice(i, 1); URL.revokeObjectURL(m.url); renderAll(); return; }
+  if (e.target.closest('.mot')) return;
   if (e.target.closest('.handle')) return;
   const tcard = e.target.closest('.tcard'); if (tcard) { openEditor(+tcard.dataset.i); return; }
   const mcard = e.target.closest('.mcard'); if (mcard) { showStill(+mcard.dataset.i * TL().seg); $('#stage').scrollIntoView({ behavior:'smooth', block:'center' }); }
+});
+
+/* 一覧：写真ごとの動きを変える */
+$('#list').addEventListener('change', e => {
+  const sel = e.target.closest('.mot select'); if (!sel) return;
+  const i = +sel.dataset.i; S.media[i].motion = sel.value;
+  renderSegs(); renderSummary(); showStill(i * TL().seg);
 });
 
 /* 一覧：つかんで入れ替え */
@@ -778,7 +796,6 @@ $('#stopBtn').onclick = () => { stopReq = true; };
 if (!SIZES[S.size]) S.size = 'v';
 if (!TEMPOS.includes(S.tempo)) S.tempo = 0.8;
 if (![1, 2].includes(S.rows)) S.rows = 1;
-if (!MOTION_NAME[S.motion]) S.motion = 'up';
 if (!S.rslots || typeof S.rslots !== 'object') S.rslots = {};
 if (!(S.style >= 0 && S.style < STYLES.length)) S.style = 0;
 renderStyles(); renderAll();

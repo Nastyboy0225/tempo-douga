@@ -1,5 +1,5 @@
 // オフラインでも動くように、アプリ本体と部品（動画づくり・PDF読み込み）を保存しておく
-const V = 'tempo-maker-v6';
+const V = 'tempo-maker-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './lib/mp4-muxer.js', './lib/pdfjs/pdf.min.mjs', './lib/pdfjs/pdf.worker.min.mjs', './lib/pdfjs/cmaps.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
