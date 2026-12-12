@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>テンポ動画メーカー</title>
+<title>Short Movie Maker</title>
 <meta name="theme-color" content="#ff5a36">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="テンポ動画">
+<meta name="apple-mobile-web-app-title" content="Short Movie">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -22,7 +22,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left)}
 header{position:sticky;top:0;z-index:5;background:rgba(245,245,247,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-header h1{font-size:18px;margin:0;font-weight:800}
+header h1{white-space:nowrap;font-size:18px;margin:0;font-weight:800}
 header .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:14px}
 main{max-width:720px;margin:0 auto;padding:12px}
 section.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -40,9 +40,10 @@ button:disabled{opacity:.45}
 .upload input{display:none}
 .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
-.seg button{padding:14px 6px;background:#f0f0f3;border:2px solid transparent}
+.seg button{min-width:0;padding:14px 6px;background:#f0f0f3;border:2px solid transparent}
 .seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .seg button small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.seg3{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
 select,textarea,input[type=text]{font-family:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink)}
 textarea{min-height:150px;resize:vertical}
 label.lbl{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px;font-weight:700}
@@ -91,7 +92,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
-<header><div class="logo">▶</div><h1>テンポ動画メーカー</h1></header>
+<header><div class="logo">▶</div><h1>Short Movie Maker</h1></header>
 <main>
 
 <section class="card">
@@ -106,26 +107,42 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </section>
 
 <section class="card">
-  <h2><span class="num">2</span>店舗とテロップの文</h2>
-  <label class="lbl">店舗を選ぶ</label>
-  <select id="storeSel"></select>
-  <label class="lbl">テロップの文（PDFを入れるとここに読み込まれます。直接書き直してもOK）</label>
-  <textarea id="storeText" placeholder="【渋谷店】&#10;オープン記念&#10;全品20%オフ&#10;【新宿店】&#10;駅から徒歩3分&#10;..."></textarea>
-  <p class="hint">【店舗名】の行で店舗が切り替わります。その下の1行が、テロップ1か所ぶんです。文の中に {店舗} と書くと店舗名に置きかわります。</p>
+  <h2><span class="num">2</span>台本・テロップ</h2>
+  <label class="lbl">表示行（1か所に出す行数）</label>
+  <div class="seg" id="rowsSeg">
+    <button data-v="1">1行<small>台本1行ずつ</small></button>
+    <button data-v="2">2行<small>台本2行ずつ</small></button>
+  </div>
+  <label class="lbl">台本（PDFを入れるとここに読み込まれます。直接書き直してもOK）</label>
+  <textarea id="storeText" placeholder="オープン記念&#10;全品20%オフ&#10;駅から徒歩3分&#10;..."></textarea>
+  <p class="hint">台本の1行が、テロップの1行になります。「2行」を選ぶと、上から2行ずつが1か所にまとめて出ます。</p>
 </section>
 
 <section class="card">
   <h2><span class="num">3</span>テンポ</h2>
-  <div class="seg" id="tempoSeg">
-    <button data-v="0.8">0.8秒<small>写真・動画 1.6秒</small></button>
-    <button data-v="1.0">1.0秒<small>写真・動画 2.0秒</small></button>
-    <button data-v="1.2">1.2秒<small>写真・動画 2.4秒</small></button>
+  <div class="seg seg3" id="tempoSeg">
+    <button data-v="0.8">0.8秒<small>写真・動画<br>1.6秒</small></button>
+    <button data-v="1.0">1.0秒<small>写真・動画<br>2.0秒</small></button>
+    <button data-v="1.2">1.2秒<small>写真・動画<br>2.4秒</small></button>
+    <button data-v="1.4">1.4秒<small>写真・動画<br>2.8秒</small></button>
+    <button data-v="1.6">1.6秒<small>写真・動画<br>3.2秒</small></button>
+    <button data-v="1.8">1.8秒<small>写真・動画<br>3.6秒</small></button>
   </div>
   <p class="hint">テロップはテンポの秒数ずつ、写真・動画はその倍の秒数ずつ切り替わります（写真・動画1枚にテロップ2つ）。</p>
 </section>
 
+<section class="card" id="motionCard" hidden>
+  <h2><span class="num">4</span>モーション（写真の動き）</h2>
+  <div class="seg seg3" id="motionSeg">
+    <button data-v="up">アップ<small>100%→120%</small></button>
+    <button data-v="pan">横移動<small>120%で左→右</small></button>
+    <button data-v="none">なし<small>止めたまま</small></button>
+  </div>
+  <p class="hint">写真1枚が出ている間に動きます。動画には付きません。</p>
+</section>
+
 <section class="card">
-  <h2><span class="num">4</span>テロップのデザイン（20種類）</h2>
+  <h2><span class="num">4</span>テロップのデザイン（9種類）</h2>
   <div class="styles" id="styleGrid"></div>
 </section>
 
@@ -166,7 +183,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <form method="dialog" class="dlg" id="dlgForm">
     <h3 id="dlgTitle">テロップを変える</h3>
     <textarea id="dlgText" style="min-height:90px" placeholder="（空欄にするとテロップなし）"></textarea>
-    <div class="hint" style="margin:0">この店舗の文から選ぶ：</div>
+    <div class="hint" style="margin:0">台本の文から選ぶ（2行のときは、1行目を入れた後に押すと2行目に入ります）：</div>
     <div class="chips" id="dlgChips"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
       <button type="button" id="dlgClear">空にする</button>
@@ -187,56 +204,38 @@ const PDFJS = new URL('lib/pdfjs/', location.href).href;   // PDFを読む部品
 const FPS = 30;
 const KEY = 'tempoMaker.v1';
 
-/* ───────── テロップのデザイン 20種類 ───────── */
+/* ───────── テロップのデザイン 9種類 ───────── */
 const STYLES = [
-  {n:'参考動画風（上品）', pos:'mid',  fill:'#fff', w:500, scale:.78, box:'box', boxc:'rgba(30,30,30,.55)', r:0, padX:.45, padY:.3, anim:'fade'},
-  {n:'タイトル風（ピンク）', pos:'mid', fill:'#f2789a', w:800, scale:1.05, glow:'#ffffff', s1:['rgba(255,255,255,.9)',.08], anim:'fade'},
-  {n:'白・黒フチ',       pos:'bottom', fill:'#fff',    s1:['#000',.22]},
-  {n:'黄・黒フチ',       pos:'bottom', fill:'#ffe600', s1:['#000',.22]},
-  {n:'白・黒帯',         pos:'bottom', fill:'#fff',    box:'band', boxc:'rgba(0,0,0,.8)'},
-  {n:'黒・白帯',         pos:'bottom', fill:'#111',    box:'band', boxc:'rgba(255,255,255,.93)'},
-  {n:'白・赤ボックス',   pos:'bottom', fill:'#fff',    box:'box',  boxc:'#e60033', anim:'pop'},
-  {n:'白・青ボックス',   pos:'bottom', fill:'#fff',    box:'box',  boxc:'#1e64ff', anim:'pop'},
-  {n:'黒・黄ボックス',   pos:'bottom', fill:'#111',    box:'box',  boxc:'#ffd500', anim:'pop'},
-  {n:'ピンク・白フチ',   pos:'bottom', fill:'#ff3d8b', s1:['#fff',.24], shadow:'rgba(0,0,0,.4)', anim:'pop'},
-  {n:'白・影（中央）',   pos:'center', fill:'#fff',    shadow:'rgba(0,0,0,.9)', anim:'fade'},
-  {n:'特大・中央',       pos:'center', fill:'#fff',    s1:['#000',.2], scale:1.45, anim:'pop'},
-  {n:'半透明の帯',       pos:'bottom', fill:'#fff',    box:'band', boxc:'rgba(0,0,0,.45)', anim:'fade'},
-  {n:'グラデの帯',       pos:'bottom', fill:'#fff',    box:'band', grad:['#ff7a18','#ff2d87'], anim:'slide'},
-  {n:'赤・白フチ（上）', pos:'top',    fill:'#e60033', s1:['#fff',.26], anim:'up'},
-  {n:'白・黒フチ（上）', pos:'top',    fill:'#fff',    s1:['#000',.22], anim:'up'},
-  {n:'吹き出し',         pos:'bottom', fill:'#111',    box:'bubble', boxc:'#fff', anim:'pop'},
-  {n:'ネオン',           pos:'center', fill:'#effeff', glow:'#00e5ff', anim:'fade'},
-  {n:'黄色マーカー',     pos:'bottom', fill:'#111',    box:'marker', boxc:'#ffe600', s1:['#fff',.16], anim:'slide'},
-  {n:'二重フチ',         pos:'bottom', fill:'#fff',    s1:['#e60033',.2], s2:['#fff',.2], anim:'pop'},
+  {n:'グレーの箱・白文字', pos:'mid', fill:'#fff', w:500, scale:.78, box:'box', boxc:'rgba(30,30,30,.55)', r:0, padX:.45, padY:.3, anim:'fade'},
+  {n:'明朝・白（細いフチ）', y:.58, font:'mincho', w:800, scale:.9, fill:'#fff', s1:['#222',.09], shadow:'rgba(0,0,0,.45)', anim:'fade'},
+  {n:'明朝・白（ななめ・影）', y:.51, font:'mincho', w:800, scale:.9, fill:'#fff', skew:-.16, shadow:'rgba(0,0,0,.6)', sb:.25, sy:.05, anim:'fade'},
+  {n:'白い箱・グレー文字', y:.58, w:400, scale:.7, fill:'#4a4a4a', box:'box', boxc:'#fff', r:0, padX:.5, padY:.45, anim:'fade'},
+  {n:'白い帯・グレー文字', y:.58, w:400, scale:.7, fill:'#4a4a4a', box:'band', boxc:'#fff', padY:.45, anim:'fade'},
+  {n:'白い箱・グレー太字', y:.58, w:700, scale:.7, fill:'#4a4a4a', box:'box', boxc:'#fff', r:0, padX:.5, padY:.45, anim:'fade'},
+  {n:'白い帯・グレー太字', y:.58, w:700, scale:.7, fill:'#4a4a4a', box:'band', boxc:'#fff', padY:.45, anim:'fade'},
+  {n:'明朝・白（赤茶のにじみ）', y:.52, font:'mincho', w:800, scale:.95, fill:'#fff', shadow:'rgba(120,38,52,1)', sb:.45, sy:0, passes:3, lh:1.35, anim:'fade'},
+  {n:'明朝・特大（淡いグラデ）', y:.53, font:'mincho', w:800, scale:1.9, gradFill:['#ffffff','#f3dcdc','#c4c8d0'], shadow:'rgba(0,0,0,.35)', sb:.25, sy:.04, anim:'fade'},
 ];
 
 /* ───────── 状態 ───────── */
-const S = { tempo:0.8, size:'v', style:0, storeText:'', storeIdx:0, slots:{}, media:[] };
+const TEMPOS = [0.8, 1.0, 1.2, 1.4, 1.6, 1.8];
+const S = { tempo:0.8, size:'v', style:0, storeText:'', rows:1, motion:'up', rslots:{}, media:[] };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}'), { media:[] }); } catch(e) {}
+delete S.slots; delete S.storeIdx;   // 前の版（店舗ごと）の記録は使わない
 function save(){
   const { media, ...rest } = S;
   try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch(e) {}
 }
 let mediaSeq = 0;
 
-/* ───────── 店舗とテロップ文 ───────── */
-function parseStores(text){
-  const stores = []; let cur = null;
-  for (const raw of (text || '').split(/\r?\n/)) {
-    const line = raw.trim(); if (!line) continue;
-    const m = line.match(/^[【\[［〔]\s*(.+?)\s*[】\]］〕]$/) || line.match(/^[■◆●▼]\s*(.+)$/);
-    if (m) { cur = { name:m[1], lines:[] }; stores.push(cur); continue; }
-    if (!cur) { cur = { name:'店舗1', lines:[] }; stores.push(cur); }
-    cur.lines.push(line);
-  }
-  return stores.length ? stores : [{ name:'店舗1', lines:[] }];
-}
-let STORES = parseStores(S.storeText);
-function curStore(){ return STORES[Math.min(S.storeIdx, STORES.length - 1)] || STORES[0]; }
-function slotArr(){ const n = curStore().name; return (S.slots[n] ||= []); }
-function rawSlot(b){ const a = slotArr(); const v = a[b]; return v == null ? (curStore().lines[b] ?? '') : v; }
-function slotText(b){ return rawSlot(b).split('{店舗}').join(curStore().name); }
+/* ───────── 台本 ───────── */
+function parseLines(text){ return (text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
+let LINES = parseLines(S.storeText);
+// 区間ごとの書き直し（表示行 1行・2行で別々に覚える）。null＝台本どおり
+function slotArr(){ const k = String(S.rows); if (!Array.isArray(S.rslots[k])) S.rslots[k] = []; return S.rslots[k]; }
+function defaultSlot(b){ return LINES.slice(b * S.rows, b * S.rows + S.rows).join('\n'); }
+function rawSlot(b){ const v = slotArr()[b]; return v == null ? defaultSlot(b) : v; }
+function slotText(b){ return rawSlot(b); }
 
 /* ───────── タイムライン ───────── */
 function TL(){ const T = S.tempo, n = S.media.length; return { T, seg:T * 2, n, beats:n * 2, total:n * T * 2 }; }
@@ -286,21 +285,28 @@ function wrap(c, text, maxW){
 const easeOut = k => 1 - Math.pow(1 - k, 3);
 const easeBack = k => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
 
+const MINCHO = '"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif';
+const fontOf = st => st.font === 'mincho' ? MINCHO : FONT;
+
 function drawTelop(c, text, st, W, H, el){
   if (!text || !text.trim()) return;
   const base = Math.min(W, H) * 0.085 * (st.scale || 1);
-  const maxW = W * 0.84;
+  const maxW = W * 0.84, ff = fontOf(st);
+  // 表示行（1行・2行）に収まるように並べ、はみ出すときは文字を小さくする
+  const maxRows = st.rows || 3;
+  const paras = String(text).split('\n').map(s => s.trim()).filter(Boolean);
   let fs = base, lines;
-  for (let i = 0; i < 10; i++) {
-    c.font = `${st.w || 900} ${fs}px ${FONT}`;
-    lines = wrap(c, text, maxW);
-    if (lines.length <= 3 || fs < base * 0.45) break;
-    fs *= 0.88;
+  for (let i = 0; i < 30; i++) {
+    c.font = `${st.w || 900} ${fs}px ${ff}`;
+    lines = paras.length >= maxRows ? paras : wrap(c, paras.join('\n'), maxW);
+    const fits = lines.length <= Math.max(maxRows, paras.length) && lines.every(l => c.measureText(l).width <= maxW);
+    if (fits || fs < base * 0.2) break;
+    fs *= 0.92;
   }
-  const lh = fs * 1.28, bh = lines.length * lh;
+  const lh = fs * (st.lh || 1.28), bh = lines.length * lh;
   const widths = lines.map(l => c.measureText(l).width), bw = Math.max(...widths);
   const pad = fs * 0.4;
-  let cy = st.pos === "top" ? H * 0.17 : st.pos === "center" ? H * 0.5 : st.pos === "mid" ? H * 0.44 : H * 0.8;
+  let cy = typeof st.y === 'number' ? H * st.y : st.pos === 'top' ? H * 0.17 : st.pos === 'center' ? H * 0.5 : st.pos === 'mid' ? H * 0.44 : H * 0.8;
   cy = Math.min(Math.max(cy, bh / 2 + pad * 2), H - bh / 2 - pad * 2);
 
   const k = Math.max(0, Math.min(1, el / 0.18));
@@ -317,47 +323,48 @@ function drawTelop(c, text, st, W, H, el){
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.miterLimit = 2;
 
   // 背景の箱・帯
+  const px = st.padX != null ? fs * st.padX : pad, py = st.padY != null ? fs * st.padY : pad * 0.6;
   if (st.box === 'band') {
-    if (st.grad) { const g = c.createLinearGradient(-W / 2, 0, W / 2, 0); g.addColorStop(0, st.grad[0]); g.addColorStop(1, st.grad[1]); c.fillStyle = g; }
-    else c.fillStyle = st.boxc;
-    c.fillRect(-W / 2 - dx - 2, -bh / 2 - pad * 0.7, W + 4, bh + pad * 1.4);
-  } else if (st.box === 'box' || st.box === 'bubble') {
-    c.save();
-    if (st.box === 'bubble') { c.shadowColor = 'rgba(0,0,0,.3)'; c.shadowBlur = fs * 0.3; c.shadowOffsetY = fs * 0.06; }
     c.fillStyle = st.boxc;
-    const px = st.padX != null ? fs * st.padX : pad, py = st.padY != null ? fs * st.padY : pad * 0.6;
-    const x = -bw / 2 - px, y = -bh / 2 - py, w = bw + px * 2, h = bh + py * 2;
-    roundRect(c, x, y, w, h, st.r != null ? fs * st.r : st.box === "bubble" ? fs * 0.6 : fs * 0.18);
+    const by = st.padY != null ? py : pad * 0.7;
+    c.fillRect(-W / 2 - dx - 2, -bh / 2 - by, W + 4, bh + by * 2);
+  } else if (st.box === 'box') {
+    c.fillStyle = st.boxc;
+    roundRect(c, -bw / 2 - px, -bh / 2 - py, bw + px * 2, bh + py * 2, st.r != null ? fs * st.r : fs * 0.18);
     c.fill();
-    if (st.box === 'bubble') {
-      c.beginPath(); c.moveTo(-fs * 0.35, y + h - 1); c.lineTo(fs * 0.35, y + h - 1); c.lineTo(0, y + h + fs * 0.45); c.closePath(); c.fill();
-    }
-    c.restore();
-  } else if (st.box === 'marker') {
-    c.fillStyle = st.boxc;
-    lines.forEach((l, i) => { const y = -bh / 2 + lh * (i + 0.5); c.fillRect(-widths[i] / 2 - fs * 0.12, y + fs * 0.02, widths[i] + fs * 0.24, fs * 0.46); });
   }
 
-  // 文字
+  // 文字（ななめの文字は、ここで傾ける）
+  if (st.skew) c.transform(1, 0, st.skew, 1, 0, 0);
+  const setShadow = () => { c.shadowColor = st.shadow; c.shadowBlur = fs * (st.sb ?? .3); c.shadowOffsetY = fs * (st.sy ?? .07); };
   lines.forEach((l, i) => {
     const y = -bh / 2 + lh * (i + 0.5);
-    if (st.s2) { c.save(); if (st.shadow) { c.shadowColor = st.shadow; c.shadowBlur = fs * .25; c.shadowOffsetY = fs * .06; }
-      c.strokeStyle = st.s2[0]; c.lineWidth = fs * (st.s1[1] + st.s2[1]) * 2; c.strokeText(l, 0, y); c.restore(); }
-    if (st.s1) { c.save(); if (st.shadow && !st.s2) { c.shadowColor = st.shadow; c.shadowBlur = fs * .25; c.shadowOffsetY = fs * .06; }
-      c.strokeStyle = st.s1[0]; c.lineWidth = fs * st.s1[1] * 2; c.strokeText(l, 0, y); c.restore(); }
+    if (st.s1) { c.save(); if (st.shadow) setShadow(); c.strokeStyle = st.s1[0]; c.lineWidth = fs * st.s1[1] * 2; c.strokeText(l, 0, y); c.restore(); }
     c.save();
-    if (st.shadow && !st.s1) { c.shadowColor = st.shadow; c.shadowBlur = fs * .3; c.shadowOffsetY = fs * .07; }
-    if (st.glow) { c.shadowColor = st.glow; c.shadowBlur = fs * .55; c.fillStyle = st.glow; c.fillText(l, 0, y); c.shadowBlur = fs * .25; }
-    c.fillStyle = st.fill; c.fillText(l, 0, y);
+    if (st.gradFill) {
+      const g = c.createLinearGradient(0, y - fs * 0.5, 0, y + fs * 0.5), n = st.gradFill.length;
+      st.gradFill.forEach((col, j) => g.addColorStop(j / (n - 1), col)); c.fillStyle = g;
+    } else c.fillStyle = st.fill;
+    if (st.shadow && !st.s1) { setShadow(); for (let p = 1; p < (st.passes || 1); p++) c.fillText(l, 0, y); }
+    c.fillText(l, 0, y);
     c.restore();
   });
   c.restore();
 }
 
-function drawCover(c, src, sw, sh, W, H){
+// zoom: 拡大率（1＝画面いっぱい）、pan: null なら中央、0〜1 なら左端→右端の位置
+function drawCover(c, src, sw, sh, W, H, zoom = 1, pan = null){
   if (!sw || !sh) return;
-  const s = Math.max(W / sw, H / sh), dw = sw * s, dh = sh * s;
-  c.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  const s = Math.max(W / sw, H / sh) * zoom, dw = sw * s, dh = sh * s;
+  const x = pan == null ? (W - dw) / 2 : -(dw - W) * pan;
+  c.drawImage(src, x, (H - dh) / 2, dw, dh);
+}
+// 写真のモーション。p は写真が出ている間の進み具合（0〜1）
+function motionOf(p){
+  p = Math.max(0, Math.min(1, p));
+  if (S.motion === 'up') return { zoom:1 + 0.2 * p, pan:null };
+  if (S.motion === 'pan') return { zoom:1.2, pan:p };
+  return { zoom:1, pan:null };
 }
 
 // t: 秒, still: true なら動き（アニメ）を終わった状態で描く
@@ -369,10 +376,10 @@ function drawFrame(t, still){
     ctx.fillText('写真・動画を入れるとここに出ます', W / 2, H / 2); return;
   }
   const i = Math.min(n - 1, Math.floor(t / seg + 1e-9)), m = S.media[i];
-  if (m.type === 'image') drawCover(ctx, m.el, m.el.naturalWidth, m.el.naturalHeight, W, H);
+  if (m.type === 'image') { const mo = motionOf((t - i * seg) / seg); drawCover(ctx, m.el, m.w, m.h, W, H, mo.zoom, mo.pan); }
   else if (m.el.readyState >= 2) drawCover(ctx, m.el, m.el.videoWidth, m.el.videoHeight, W, H);
   const b = Math.min(beats - 1, Math.floor(t / T + 1e-9));
-  drawTelop(ctx, slotText(b), STYLES[S.style] || STYLES[0], W, H, still ? 9 : t - b * T);
+  drawTelop(ctx, slotText(b), { ...(STYLES[S.style] || STYLES[0]), rows:S.rows }, W, H, still ? 9 : t - b * T);
 }
 
 /* ───────── デザイン一覧 ───────── */
@@ -384,7 +391,7 @@ function renderStyles(){
     const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 320, 200); g.addColorStop(0, '#7aa7c7'); g.addColorStop(1, '#c79a7a');
     x.fillStyle = g; x.fillRect(0, 0, 320, 200);
-    drawTelop(x, 'テロップ', { ...st, scale:(st.scale || 1) * 1.9 }, 320, 200, 9);
+    drawTelop(x, "テロップ", { ...st, y:.5, pos:"center", scale:(st.scale || 1) * 1.9 }, 320, 200, 9);
     b.append(c, document.createTextNode(`${i + 1}. ${st.n}`));
     b.onclick = () => { S.style = i; save(); renderStyles(); showStill(); };
     grid.append(b);
@@ -398,7 +405,14 @@ const once = (el, ev) => new Promise((res, rej) => { el.addEventListener(ev, res
 async function loadImage(file){
   const url = URL.createObjectURL(file), img = new Image();
   img.src = url; await img.decode();
-  return { id:++mediaSeq, type:'image', name:file.name, url, el:img, thumb:url };
+  // 大きすぎる写真は、動き（120%）にも足りる大きさに縮めておく（書き出しを速く・軽くするため）
+  let el = img, w = img.naturalWidth, h = img.naturalHeight;
+  const lim = 2600, k = lim / Math.max(w, h);
+  if (k < 1) {
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); el = c; w = c.width; h = c.height;
+  }
+  return { id:++mediaSeq, type:'image', name:file.name, url, el, w, h, thumb:url };
 }
 async function loadVideo(file){
   const url = URL.createObjectURL(file), v = document.createElement('video');
@@ -470,39 +484,42 @@ async function addFiles(files){
   renderAll();
   const msg = [];
   if (added) msg.push(`写真・動画を${added}個追加しました`);
-  if (textLoaded) msg.push('テロップの文を読み込みました');
+  if (textLoaded) msg.push('台本を読み込みました');
   if (failed.length) msg.push(`読めなかったもの：${failed.join('、')}`);
   toast(msg.join('／') || '読み込めるファイルがありませんでした', failed.length ? 6000 : 2600);
 }
 function setStoreText(t){
-  S.storeText = t; $('#storeText').value = t; STORES = parseStores(t);
-  S.storeIdx = 0; S.slots = {}; save();
+  S.storeText = t; $('#storeText').value = t; LINES = parseLines(t);
+  S.rslots = {}; save();
 }
 
 /* ───────── 画面の更新 ───────── */
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+const MOTION_NAME = { up:'アップ', pan:'横移動', none:'なし' };
 
-function renderStoreSel(){
-  const sel = $('#storeSel');
-  sel.innerHTML = STORES.map((s, i) => `<option value="${i}">${esc(s.name)}（テロップ ${s.lines.length}行）</option>`).join('');
-  if (S.storeIdx >= STORES.length) S.storeIdx = 0;
-  sel.value = String(S.storeIdx);
-}
 function renderSegs(){
   document.querySelectorAll('#tempoSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.tempo));
   document.querySelectorAll('#sizeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.size));
+  document.querySelectorAll('#rowsSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.rows));
+  document.querySelectorAll('#motionSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.motion));
+}
+// 写真があるときだけ「モーション」の枠を出し、見出しの番号を振り直す
+function renderCards(){
+  $('#motionCard').hidden = !S.media.some(m => m.type === 'image');
+  let k = 0; document.querySelectorAll('main > section.card').forEach(s => { if (!s.hidden) s.querySelector('.num').textContent = ++k; });
 }
 function renderSummary(){
-  const { T, seg, n, beats, total } = TL(), st = curStore();
+  const { T, seg, n, beats, total } = TL();
   const imgs = S.media.filter(m => m.type === 'image').length, vids = n - imgs;
   $('#mediaCount').textContent = n ? `写真 ${imgs}枚・動画 ${vids}本` : 'まだ写真・動画がありません';
-  let h = `<b>${esc(st.name)}</b>／テンポ <b>${f1(T)}秒</b>／デザイン <b>${S.style + 1}. ${esc(STYLES[S.style].n)}</b><br>`;
+  let h = `表示行 <b>${S.rows}行</b>／テンポ <b>${f1(T)}秒</b>／デザイン <b>${S.style + 1}. ${esc(STYLES[S.style].n)}</b>${imgs ? `／モーション <b>${MOTION_NAME[S.motion]}</b>` : ''}<br>`;
   h += n ? `写真・動画 ${n}個 × ${f1(seg)}秒 ＝ <b>${f1(total)}秒の動画</b>／テロップ ${beats}か所` : '写真・動画を入れると、ここに並びが出ます';
   let warn = '';
   if (n) {
     const filled = [...Array(beats).keys()].filter(b => slotText(b).trim()).length;
+    const used = beats * S.rows;
     if (filled < beats) warn = `テロップが空のところが ${beats - filled}か所あります（空の所は文字なしになります）`;
-    else if (st.lines.length > beats) warn = `テロップの文が ${st.lines.length - beats}行あまっています（写真・動画を増やすと使われます）`;
+    else if (LINES.length > used) warn = `台本が ${LINES.length - used}行あまっています（写真・動画を増やすと使われます）`;
   }
   $('#summary').innerHTML = h + (warn ? `<div class="warn">${warn}</div>` : '');
 }
@@ -512,12 +529,13 @@ function renderList(){
   el.innerHTML = S.media.map((m, i) => {
     const t0 = i * seg, ta = i * 2, tb = ta + 1;
     const tc = b => { const tx = slotText(b); return `<div class="tcard drag" data-kind="t" data-i="${b}"><div class="handle">≡</div><div class="body"><span class="tt">${f1(b * T)}〜${f1((b + 1) * T)}秒</span><span class="tx${tx.trim() ? '' : ' empty'}">${tx.trim() ? esc(tx) : '（テロップなし）'}</span></div></div>`; };
+    const badge = m.type === 'video' ? '▶ 動画' : (S.motion === 'none' ? '写真' : `写真・${MOTION_NAME[S.motion]}`);
     return `<div class="lrow"><div class="no">${i + 1}<small>${f1(t0)}〜<br>${f1(t0 + seg)}秒</small></div>
-      <div class="mcard drag" data-kind="m" data-i="${i}">${m.thumb ? `<img src="${m.thumb}" alt="">` : ''}<span class="badge">${m.type === 'video' ? '▶ 動画' : '写真'}</span><div class="handle">≡</div><button class="del" type="button" aria-label="はずす">×</button></div>
+      <div class="mcard drag" data-kind="m" data-i="${i}">${m.thumb ? `<img src="${m.thumb}" alt="">` : ''}<span class="badge">${badge}</span><div class="handle">≡</div><button class="del" type="button" aria-label="はずす">×</button></div>
       <div class="tcol">${tc(ta)}${tc(tb)}</div></div>`;
   }).join('');
 }
-function renderAll(){ setCanvasSize(); renderStoreSel(); renderSegs(); renderSummary(); renderList(); showStill(); }
+function renderAll(){ setCanvasSize(); renderCards(); renderSegs(); renderSummary(); renderList(); showStill(); }
 let stillT = 0;
 function showStill(t){ if (running) return; if (t != null) stillT = t; setCanvasSize(); const { total } = TL(); stillT = Math.min(stillT, Math.max(0, total - 0.01)); drawFrame(stillT, true); updateTime(stillT); }
 function updateTime(t){ const { total } = TL(); $('#timeLbl').textContent = `${f1(t)} / ${f1(total)} 秒`; $('#bar').style.width = total ? `${Math.min(100, t / total * 100)}%` : '0'; }
@@ -525,33 +543,33 @@ function updateTime(t){ const { total } = TL(); $('#timeLbl').textContent = `${f
 /* ───────── 入力の受け付け ───────── */
 $('#fileIn').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
 $('#clearMedia').onclick = () => { if (!S.media.length || running) return; if (!confirm('写真・動画を全部はずしますか？（元のファイルは消えません）')) return; S.media.forEach(m => URL.revokeObjectURL(m.url)); S.media = []; renderAll(); };
-$('#storeSel').onchange = e => { S.storeIdx = +e.target.value; save(); renderSummary(); renderList(); showStill(); };
 let stTimer;
 $('#storeText').value = S.storeText;
 $('#storeText').addEventListener('input', e => {
   clearTimeout(stTimer);
-  stTimer = setTimeout(() => {
-    const oldName = curStore().name;
-    S.storeText = e.target.value; STORES = parseStores(S.storeText);
-    const keep = STORES.findIndex(s => s.name === oldName); S.storeIdx = keep >= 0 ? keep : 0;
-    save(); renderStoreSel(); renderSummary(); renderList(); showStill();
-  }, 400);
+  stTimer = setTimeout(() => { S.storeText = e.target.value; LINES = parseLines(S.storeText); save(); renderSummary(); renderList(); showStill(); }, 400);
 });
+$('#rowsSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.rows = +b.dataset.v; save(); renderSegs(); renderSummary(); renderList(); showStill(); };
 $('#tempoSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.tempo = +b.dataset.v; save(); renderSegs(); renderSummary(); renderList(); showStill(); };
+$('#motionSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.motion = b.dataset.v; save(); renderSegs(); renderSummary(); renderList(); showStill(); };
 $('#sizeSeg').onclick = e => { const b = e.target.closest('button'); if (!b || running) return; S.size = b.dataset.v; save(); renderSegs(); showStill(); };
-$('#resetSlots').onclick = () => { if (!confirm('この店舗のテロップの並びと書き直しを、最初の状態に戻しますか？')) return; S.slots[curStore().name] = []; save(); renderSummary(); renderList(); showStill(); };
+$('#resetSlots').onclick = () => { if (!confirm('テロップの並びと書き直しを、台本どおりの最初の状態に戻しますか？')) return; S.rslots[String(S.rows)] = []; save(); renderSummary(); renderList(); showStill(); };
 
 /* テロップの書き直し */
 let editing = -1;
 function openEditor(b){
   editing = b; const { T } = TL();
-  $('#dlgTitle').textContent = `テロップを変える（${f1(b * T)}〜${f1((b + 1) * T)}秒）`;
+  $('#dlgTitle').textContent = `テロップを変える（${f1(b * T)}〜${f1((b + 1) * T)}秒・${S.rows}行）`;
   $('#dlgText').value = rawSlot(b);
-  const lines = curStore().lines;
-  $('#dlgChips').innerHTML = lines.length ? lines.map((l, i) => `<button type="button" data-i="${i}">${esc(l.split('{店舗}').join(curStore().name))}</button>`).join('') : '<span class="hint">（文がありません）</span>';
+  $('#dlgChips').innerHTML = LINES.length ? LINES.map((l, i) => `<button type="button" data-i="${i}">${esc(l)}</button>`).join('') : '<span class="hint">（台本がありません）</span>';
   $('#dlg').showModal();
 }
-$('#dlgChips').onclick = e => { const b = e.target.closest('button'); if (b) $('#dlgText').value = curStore().lines[+b.dataset.i]; };
+$('#dlgChips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const line = LINES[+b.dataset.i], ta = $('#dlgText'), cur = parseLines(ta.value);
+  // 2行のときは、1行だけ入っていれば2行目に足す。それ以外は入れ替える
+  ta.value = (S.rows === 2 && cur.length === 1) ? cur[0] + '\n' + line : line;
+};
 $('#dlgClear').onclick = () => { $('#dlgText').value = ''; };
 $('#dlg').addEventListener('close', () => {
   if ($('#dlg').returnValue === 'ok' && editing >= 0) { slotArr()[editing] = $('#dlgText').value.replace(/\s+$/, ''); fillHoles(); save(); renderSummary(); renderList(); showStill(editing * S.tempo); }
@@ -738,7 +756,7 @@ async function run(record){
 }
 function showResult(blob, mime){
   const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-  const name = `テンポ動画_${curStore().name}_${f1(S.tempo)}秒.${ext}`.replace(/[\\/:*?"<>|]/g, '_');
+  const name = `ShortMovie_${f1(S.tempo)}秒_${S.rows}行.${ext}`.replace(/[\\/:*?"<>|]/g, '_');
   const url = URL.createObjectURL(blob), file = new File([blob], name, { type:blob.type });
   const canShare = navigator.canShare && navigator.canShare({ files:[file] });
   const box = $('#result');
@@ -758,7 +776,10 @@ $('#stopBtn').onclick = () => { stopReq = true; };
 
 /* ───────── 起動 ───────── */
 if (!SIZES[S.size]) S.size = 'v';
-if (![0.8, 1.0, 1.2].includes(S.tempo)) S.tempo = 0.8;
+if (!TEMPOS.includes(S.tempo)) S.tempo = 0.8;
+if (![1, 2].includes(S.rows)) S.rows = 1;
+if (!MOTION_NAME[S.motion]) S.motion = 'up';
+if (!S.rslots || typeof S.rslots !== 'object') S.rslots = {};
 if (!(S.style >= 0 && S.style < STYLES.length)) S.style = 0;
 renderStyles(); renderAll();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderStyles(); showStill(); });

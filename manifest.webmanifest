@@ -1,6 +1,6 @@
 {
-  "name": "テンポ動画メーカー",
-  "short_name": "テンポ動画",
+  "name": "Short Movie Maker",
+  "short_name": "Short Movie",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
