@@ -126,9 +126,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button data-v="0.8">0.8秒<small>写真・動画<br>1.6秒</small></button>
     <button data-v="1.0">1.0秒<small>写真・動画<br>2.0秒</small></button>
     <button data-v="1.2">1.2秒<small>写真・動画<br>2.4秒</small></button>
-    <button data-v="1.4">1.4秒<small>写真・動画<br>2.8秒</small></button>
     <button data-v="1.6">1.6秒<small>写真・動画<br>3.2秒</small></button>
-    <button data-v="1.8">1.8秒<small>写真・動画<br>3.6秒</small></button>
+    <button data-v="2.0">2.0秒<small>写真・動画<br>4.0秒</small></button>
+    <button data-v="2.4">2.4秒<small>写真・動画<br>4.8秒</small></button>
   </div>
   <p class="hint">テロップはテンポの秒数ずつ、写真・動画はその倍の秒数ずつ切り替わります（写真・動画1枚にテロップ2つ）。</p>
 </section>
@@ -221,7 +221,7 @@ const STYLES = [
 ];
 
 /* ───────── 状態 ───────── */
-const TEMPOS = [0.8, 1.0, 1.2, 1.4, 1.6, 1.8];
+const TEMPOS = [0.8, 1.0, 1.2, 1.6, 2.0, 2.4];
 const S = { tempo:0.8, size:'v', style:0, storeText:'', rows:1, rslots:{}, media:[] };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}'), { media:[] }); } catch(e) {}
 delete S.slots; delete S.storeIdx;   // 前の版（店舗ごと）の記録は使わない
